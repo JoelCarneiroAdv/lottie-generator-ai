@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lottie Animation Viewer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lottie Web Player CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.9.6/lottie.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 28, 45, 0.4);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-color: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success-color: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* Player Section */
+        .player-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s ease;
+        }
+
+        .player-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            opacity: 0.5;
+        }
+
+        .animation-container-wrapper {
+            width: 100%;
+            aspect-ratio: 16/10;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .animation-container-wrapper:hover {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-color);
+        }
+
+        #lottie-player {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .btn-play {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-play:hover {
+            background: #2563eb;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Sidebar Section */
+        .info-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 0.75rem;
+        }
+
+        .meta-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .meta-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .meta-label {
+            color: var(--text-muted);
+        }
+
+        .meta-val {
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        /* Drag & Drop Area */
+        .drop-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .drop-zone.dragover {
+            border-color: var(--accent-color);
+            background: rgba(59, 130, 246, 0.05);
+            box-shadow: inset 0 0 12px rgba(59, 130, 246, 0.1);
+        }
+
+        .drop-zone svg {
+            width: 40px;
+            height: 40px;
+            fill: var(--text-muted);
+            transition: fill 0.3s ease;
+        }
+
+        .drop-zone.dragover svg {
+            fill: var(--accent-color);
+        }
+
+        .drop-zone p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .drop-zone span {
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        /* Status Pill */
+        .status-pill {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-pill.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        /* Speed Control Custom Select */
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .speed-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .speed-select:focus {
+            border-color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Visualizador de Animações Lottie</h1>
+            <p>Arraste novos arquivos JSON ou visualize a animação atual</p>
+        </header>
+
+        <!-- Player Card -->
+        <div class="player-card">
+            <div class="animation-container-wrapper" id="drop-target">
+                <div id="lottie-player"></div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-play" id="btn-play-pause">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    Pausar
+                </button>
+                <button class="btn" id="btn-loop">
+                    Loop: Sim
+                </button>
+                <div class="speed-control">
+                    <span style="font-size: 0.85rem; color: var(--text-muted)">Velocidade:</span>
+                    <select class="speed-select" id="select-speed">
+                        <option value="0.5">0.5x</option>
+                        <option value="1" selected>1.0x</option>
+                        <option value="1.5">1.5x</option>
+                        <option value="2">2.0x</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Card -->
+        <div class="info-card">
+            <div>
+                <div class="section-title">
+                    <span>Arquivo Atual</span>
+                    <span class="status-pill" id="status-badge">Carregando</span>
+                </div>
+                <ul class="meta-list" style="margin-top: 1rem;">
+                    <li class="meta-item">
+                        <span class="meta-label">Nome:</span>
+                        <span class="meta-val" id="meta-name">-</span>
+                    </li>
+                    <li class="meta-item">
+                        <span class="meta-label">Versão Lottie:</span>
+                        <span class="meta-val" id="meta-ver">-</span>
+                    </li>
+                    <li class="meta-item">
+                        <span class="meta-label">FPS:</span>
+                        <span class="meta-val" id="meta-fps">-</span>
+                    </li>
+                    <li class="meta-item">
+                        <span class="meta-label">Tamanho Canvas:</span>
+                        <span class="meta-val" id="meta-dim">-</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <div class="section-title" style="margin-bottom: 1rem;">
+                    <span>Carregar Outro Personagem</span>
+                </div>
+                <div class="drop-zone" id="file-drop-zone">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                    </svg>
+                    <p>Arraste e solte o arquivo <span>.json</span> da animação do cachorro (ou outro personagem) aqui</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAnimation = null;
+        let isPlaying = true;
+        let isLoop = true;
+        let speed = 1.0;
+
+        const playerElement = document.getElementById('lottie-player');
+        const playPauseBtn = document.getElementById('btn-play-pause');
+        const loopBtn = document.getElementById('btn-loop');
+        const speedSelect = document.getElementById('select-speed');
+        const statusBadge = document.getElementById('status-badge');
+
+        const metaName = document.getElementById('meta-name');
+        const metaVer = document.getElementById('meta-ver');
+        const metaFps = document.getElementById('meta-fps');
+        const metaDim = document.getElementById('meta-dim');
+
+        // Load Default Animation (Running Cat)
+        async function loadDefaultAnimation() {
+            try {
+                const response = await fetch('./Running Cat.json');
+                if (!response.ok) throw new Error('Não foi possível ler o arquivo Running Cat.json');
+                const animationData = await response.json();
+                playAnimation(animationData, 'Running Cat.json');
+            } catch (err) {
+                console.error(err);
+                statusBadge.textContent = 'Erro';
+                statusBadge.className = 'status-pill error';
+                statusBadge.title = err.message;
+            }
+        }
+
+        // Render Lottie Animation
+        function playAnimation(data, filename) {
+            if (currentAnimation) {
+                currentAnimation.destroy();
+            }
+
+            try {
+                currentAnimation = lottie.loadAnimation({
+                    container: playerElement,
+                    renderer: 'svg',
+                    loop: isLoop,
+                    autoplay: isPlaying,
+                    animationData: data
+                });
+
+                currentAnimation.setSpeed(speed);
+
+                // Update UI Metadata
+                metaName.textContent = filename;
+                metaVer.textContent = data.v || 'Desconhecido';
+                metaFps.textContent = data.fr || '-';
+                metaDim.textContent = (data.w && data.h) ? `${data.w}x${data.h} px` : '-';
+
+                statusBadge.textContent = 'Ativo';
+                statusBadge.className = 'status-pill';
+
+                isPlaying = true;
+                updatePlayPauseButton();
+            } catch (e) {
+                console.error(e);
+                statusBadge.textContent = 'Erro de Renderização';
+                statusBadge.className = 'status-pill error';
+            }
+        }
+
+        function updatePlayPauseButton() {
+            if (isPlaying) {
+                playPauseBtn.innerHTML = `
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    Pausar
+                `;
+            } else {
+                playPauseBtn.innerHTML = `
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    Reproduzir
+                `;
+            }
+        }
+
+        // Controls Event Listeners
+        playPauseBtn.addEventListener('click', () => {
+            if (!currentAnimation) return;
+            if (isPlaying) {
+                currentAnimation.pause();
+                isPlaying = false;
+            } else {
+                currentAnimation.play();
+                isPlaying = true;
+            }
+            updatePlayPauseButton();
+        });
+
+        loopBtn.addEventListener('click', () => {
+            if (!currentAnimation) return;
+            isLoop = !isLoop;
+            currentAnimation.loop = isLoop;
+            loopBtn.textContent = `Loop: ${isLoop ? 'Sim' : 'Não'}`;
+            loopBtn.classList.toggle('active', isLoop);
+        });
+
+        speedSelect.addEventListener('change', (e) => {
+            speed = parseFloat(e.target.value);
+            if (currentAnimation) {
+                currentAnimation.setSpeed(speed);
+            }
+        });
+
+        // Drag & Drop Setup
+        const dropZone = document.getElementById('file-drop-zone');
+        const dropTarget = document.getElementById('drop-target');
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type === "application/json" || file.name.endsWith('.json')) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        try {
+                            const animationData = JSON.parse(event.target.result);
+                            if (animationData.v && animationData.layers) {
+                                playAnimation(animationData, file.name);
+                            } else {
+                                alert("O arquivo JSON não parece ser uma animação Lottie válida (faltam as propriedades 'v' ou 'layers').");
+                            }
+                        } catch (err) {
+                            alert("Erro ao decodificar o arquivo JSON: " + err.message);
+                        }
+                    };
+                    reader.readAsText(file);
+                } else {
+                    alert("Por favor, solte um arquivo do tipo JSON.");
+                }
+            }
+        }
+
+        // Drop zone events
+        dropZone.addEventListener('dragover', handleDragOver);
+        dropZone.addEventListener('dragleave', handleDragLeave);
+        dropZone.addEventListener('drop', handleDrop);
+
+        // Render area also accepts drops
+        dropTarget.addEventListener('dragover', (e) => e.preventDefault());
+        dropTarget.addEventListener('drop', handleDrop);
+
+        // Init
+        window.addEventListener('DOMContentLoaded', loadDefaultAnimation);
+    </script>
+</body>
+</html>

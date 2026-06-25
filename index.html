@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lottie Generator & Editor AI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lottie Web Player CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.9.6/lottie.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #080b11;
+            --card-bg: rgba(17, 24, 39, 0.5);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --accent-primary: #3b82f6;
+            --accent-secondary: #10b981;
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+            --accent-glow: rgba(59, 130, 246, 0.35);
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.05) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            overflow-x: hidden;
+        }
+
+        .app-layout {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 1.5rem;
+            flex-grow: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .app-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Header styling */
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 1rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .logo-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: #fff;
+        }
+
+        .logo-text h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 40%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-btn.active {
+            color: #fff;
+            background: rgba(59, 130, 246, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            backdrop-filter: blur(16px);
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Form Controls */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-field {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            color: #fff;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.25);
+        }
+
+        /* AI Mode Toggle */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .toggle-container:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .toggle-label {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .toggle-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .toggle-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .3s;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Preset Gallery Grid */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .preset-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preset-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .preset-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .preset-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Main Area Styling */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Generator Prompt Card */
+        .prompt-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .prompt-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .prompt-input {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            color: #fff;
+            padding: 1rem 1.5rem;
+            padding-right: 120px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            width: 100%;
+            min-height: 56px;
+            resize: none;
+            line-height: 1.5;
+        }
+
+        .prompt-input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .generate-btn {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            bottom: 8px;
+            background: var(--accent-gradient);
+            border: none;
+            color: #fff;
+            padding: 0 1.25rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px var(--accent-glow);
+            transition: all 0.2s ease;
+        }
+
+        .generate-btn:hover {
+            opacity: 0.95;
+            transform: translateY(-0.5px);
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.45);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .generate-btn:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Split Workspace: Player and Editor */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 1.5rem;
+            align-items: stretch;
+        }
+
+        @media (max-width: 768px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Player Section */
+        .player-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 480px;
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        .player-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-pill {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-pill.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            border-color: rgba(239, 68, 68, 0.15);
+        }
+
+        .status-pill.generating {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+            border-color: rgba(245, 158, 11, 0.15);
+            animation: pulse-warn 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse-warn {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 0.4; }
+        }
+
+        .preview-canvas-wrapper {
+            flex-grow: 1;
+            aspect-ratio: 16/11;
+            background: #000;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 20px 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #lottie-stage {
+            width: 100%;
+            height: 100%;
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        /* Player Controls */
+        .player-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 0.75rem;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            padding: 0.5rem 0.85rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .btn.active {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .bg-toggler {
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 2px;
+        }
+
+        .bg-toggler-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .bg-toggler-btn.dark { background: #0c101a; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .bg-toggler-btn.light { background: #f3f4f6; }
+        .bg-toggler-btn.transparent { 
+            background: #111827; 
+            background-image: 
+                linear-gradient(45deg, #ccc 25%, transparent 25%), 
+                linear-gradient(-45deg, #ccc 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #ccc 75%), 
+                linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 8px 8px;
+            background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+        }
+
+        /* Editor Section */
+        .editor-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        .code-container {
+            flex-grow: 1;
+            background: #04060a;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 320px;
+        }
+
+        .code-area {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #818cf8;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            resize: none;
+            tab-size: 2;
+            line-height: 1.5;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .editor-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+
+        .toast svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--success-color);
+        }
+
+        /* Pulsing SVG loading icon */
+        .loader-icon {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+            </div>
+            <div class="logo-text">
+                <h1>Lottie Generator AI</h1>
+                <p>Crie e edite animações vetoriais via modelos e prompts</p>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="./preview.html" class="nav-btn">Visualizador de Arquivos</a>
+            <a href="#" class="nav-btn active">Criador AI</a>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Configuration Card -->
+            <div class="sidebar-card">
+                <div class="sidebar-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    Configurações do Motor
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <div class="toggle-container" id="ai-toggle-wrapper">
+                        <div class="toggle-label">
+                            <span class="toggle-title">Modo Inteligência Artificial</span>
+                            <span class="toggle-desc">Usa o Gemini API para criar</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="ai-mode-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- AI Configurations Panel (Hidden by default) -->
+                <div id="ai-config-panel" style="display: none; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem; margin-top: 1rem;">
+                    <div class="form-group">
+                        <label for="api-key">Gemini API Key</label>
+                        <input type="password" id="api-key" class="input-field" placeholder="Insira sua chave API...">
+                    </div>
+                    <div class="form-group">
+                        <label for="ai-model">Modelo</label>
+                        <select id="ai-model" class="input-field" style="background-image: none; cursor: pointer;">
+                            <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash</option>
+                            <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                            <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preset Gallery -->
+            <div class="sidebar-card">
+                <div class="sidebar-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    Modelos Base (Templates)
+                </div>
+                <div class="preset-grid">
+                    <div class="preset-item" onclick="loadTemplate('circle-bounce')">
+                        <div class="preset-icon">🔵</div>
+                        <div class="preset-name">Bouncer</div>
+                    </div>
+                    <div class="preset-item" onclick="loadTemplate('rect-rotate')">
+                        <div class="preset-icon">🟥</div>
+                        <div class="preset-name">Rotator</div>
+                    </div>
+                    <div class="preset-item" onclick="loadTemplate('star-pulsar')">
+                        <div class="preset-icon">⭐</div>
+                        <div class="preset-name">Pulsar</div>
+                    </div>
+                    <div class="preset-item" onclick="loadTemplate('loading-ring')">
+                        <div class="preset-icon">🌀</div>
+                        <div class="preset-name">Loading</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Panel -->
+        <div class="main-content">
+            <!-- Prompt Input -->
+            <div class="prompt-card">
+                <div class="prompt-wrapper">
+                    <textarea id="prompt-input" class="prompt-input" placeholder="Ex: Um quadrado roxo girando lentamente e depois mudando de tamanho..." rows="1"></textarea>
+                    <button class="generate-btn" id="btn-generate">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        Gerar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Workspace -->
+            <div class="workspace-grid">
+                <!-- Player -->
+                <div class="player-card">
+                    <div class="player-header">
+                        <div class="player-title">
+                            🚀 Visualização ao Vivo
+                        </div>
+                        <span class="status-pill" id="render-status">Ocioso</span>
+                    </div>
+
+                    <div class="preview-canvas-wrapper" id="canvas-wrapper">
+                        <div id="lottie-stage"></div>
+                    </div>
+
+                    <div class="player-controls">
+                        <div class="btn-row">
+                            <button class="btn" id="btn-play-pause">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                                Pausar
+                            </button>
+                            <button class="btn btn-loop active" id="btn-loop">Loop</button>
+                        </div>
+
+                        <div class="bg-toggler">
+                            <button class="bg-toggler-btn dark" onclick="setCanvasBg('#0c101a', true)"></button>
+                            <button class="bg-toggler-btn light" onclick="setCanvasBg('#ffffff', false)"></button>
+                            <button class="bg-toggler-btn transparent" onclick="setCanvasBg('transparent', false)"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Code Editor / Viewer -->
+                <div class="editor-card">
+                    <div class="editor-header">
+                        <span class="player-title" style="font-size: 1rem;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            Código JSON Lottie
+                        </span>
+                    </div>
+
+                    <div class="code-container">
+                        <textarea class="code-area" id="code-area" readonly></textarea>
+                    </div>
+
+                    <div class="editor-footer">
+                        <button class="btn" id="btn-copy">Copiar JSON</button>
+                        <button class="btn active" id="btn-download">Baixar Arquivo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        <span id="toast-text">Código copiado!</span>
+    </div>
+
+    <!-- Templates definitions -->
+    <script>
+        const templates = {
+            'circle-bounce': {
+                "v": "5.5.2", "fr": 60, "ip": 0, "op": 60, "w": 500, "h": 500, "nm": "Bouncer", "ddd": 0, "assets": [],
+                "layers": [{
+                    "ddd": 0, "ind": 1, "ty": 4, "nm": "Circle Layer", "sr": 1,
+                    "ks": {
+                        "o": { "a": 0, "k": 100 }, "r": { "a": 0, "k": 0 }, "a": { "a": 0, "k": [0, 0, 0] }, "s": { "a": 0, "k": [100, 100, 100] },
+                        "p": {
+                            "a": 1,
+                            "k": [
+                                { "i": { "x": 0.833, "y": 0.833 }, "o": { "x": 0.167, "y": 0.167 }, "t": 0, "s": [250, 120, 0] },
+                                { "i": { "x": 0.833, "y": 0.833 }, "o": { "x": 0.167, "y": 0.167 }, "t": 30, "s": [250, 380, 0] },
+                                { "t": 60, "s": [250, 120, 0] }
+                            ]
+                        }
+                    },
+                    "ao": 0,
+                    "shapes": [{
+                        "ty": "gr", "nm": "Group",
+                        "it": [
+                            { "ty": "el", "d": 1, "s": { "a": 0, "k": [120, 120] }, "p": { "a": 0, "k": [0, 0] }, "nm": "Ellipse" },
+                            { "ty": "fl", "c": { "a": 0, "k": [0.23, 0.51, 0.96, 1] }, "o": { "a": 0, "k": 100 }, "r": 1, "nm": "Fill" },
+                            { "ty": "tr", "p": { "a": 0, "k": [0, 0] }, "a": { "a": 0, "k": [0, 0] }, "s": { "a": 0, "k": [100, 100] }, "r": { "a": 0, "k": 0 }, "o": { "a": 0, "k": 100 }, "sk": { "a": 0, "k": 0 }, "sa": { "a": 0, "k": 0 }, "nm": "Transform" }
+                        ]
+                    }],
+                    "ip": 0, "op": 60, "st": 0, "bm": 0
+                }]
+            },
+            'rect-rotate': {
+                "v": "5.5.2", "fr": 60, "ip": 0, "op": 60, "w": 500, "h": 500, "nm": "Rotator", "ddd": 0, "assets": [],
+                "layers": [{
+                    "ddd": 0, "ind": 1, "ty": 4, "nm": "Rect Layer", "sr": 1,
+                    "ks": {
+                        "o": { "a": 0, "k": 100 }, "p": { "a": 0, "k": [250, 250, 0] }, "a": { "a": 0, "k": [0, 0, 0] }, "s": { "a": 0, "k": [100, 100, 100] },
+                        "r": {
+                            "a": 1,
+                            "k": [
+                                { "i": { "x": [0.833], "y": [0.833] }, "o": { "x": [0.167], "y": [0.167] }, "t": 0, "s": [0] },
+                                { "t": 60, "s": [360] }
+                            ]
+                        }
+                    },
+                    "ao": 0,
+                    "shapes": [{
+                        "ty": "gr", "nm": "Group",
+                        "it": [
+                            { "ty": "rc", "d": 1, "s": { "a": 0, "k": [130, 130] }, "p": { "a": 0, "k": [0, 0] }, "r": { "a": 0, "k": 16 }, "nm": "Rectangle" },
+                            { "ty": "fl", "c": { "a": 0, "k": [0.93, 0.27, 0.27, 1] }, "o": { "a": 0, "k": 100 }, "r": 1, "nm": "Fill" },
+                            { "ty": "tr", "p": { "a": 0, "k": [0, 0] }, "a": { "a": 0, "k": [0, 0] }, "s": { "a": 0, "k": [100, 100] }, "r": { "a": 0, "k": 0 }, "o": { "a": 0, "k": 100 }, "sk": { "a": 0, "k": 0 }, "sa": { "a": 0, "k": 0 }, "nm": "Transform" }
+                        ]
+                    }],
+                    "ip": 0, "op": 60, "st": 0, "bm": 0
+                }]
+            },
+            'star-pulsar': {
+                "v": "5.5.2", "fr": 60, "ip": 0, "op": 60, "w": 500, "h": 500, "nm": "Pulsar", "ddd": 0, "assets": [],
+                "layers": [{
+                    "ddd": 0, "ind": 1, "ty": 4, "nm": "Star Layer", "sr": 1,
+                    "ks": {
+                        "o": { "a": 0, "k": 100 }, "r": { "a": 0, "k": 0 }, "p": { "a": 0, "k": [250, 250, 0] }, "a": { "a": 0, "k": [0, 0, 0] },
+                        "s": {
+                            "a": 1,
+                            "k": [
+                                { "i": { "x": [0.833, 0.833, 0.833], "y": [0.833, 0.833, 0.833] }, "o": { "x": [0.167, 0.167, 0.167], "y": [0.167, 0.167, 0.167] }, "t": 0, "s": [70, 70, 100] },
+                                { "i": { "x": [0.833, 0.833, 0.833], "y": [0.833, 0.833, 0.833] }, "o": { "x": [0.167, 0.167, 0.167], "y": [0.167, 0.167, 0.167] }, "t": 30, "s": [130, 130, 100] },
+                                { "t": 60, "s": [70, 70, 100] }
+                            ]
+                        }
+                    },
+                    "ao": 0,
+                    "shapes": [{
+                        "ty": "gr", "nm": "Group",
+                        "it": [
+                            /* Polystar Shape Type sr: 2 is star, 1 is regular polygon */
+                            { "ty": "sr", "sy": 1, "d": 1, "pt": { "a": 0, "k": 5 }, "p": { "a": 0, "k": [0, 0] }, "r": { "a": 0, "k": 0 }, "ir": { "a": 0, "k": 40 }, "is": { "a": 0, "k": 0 }, "or": { "a": 0, "k": 90 }, "os": { "a": 0, "k": 0 }, "nm": "Polystar" },
+                            { "ty": "fl", "c": { "a": 0, "k": [0.96, 0.81, 0.08, 1] }, "o": { "a": 0, "k": 100 }, "r": 1, "nm": "Fill" },
+                            { "ty": "tr", "p": { "a": 0, "k": [0, 0] }, "a": { "a": 0, "k": [0, 0] }, "s": { "a": 0, "k": [100, 100] }, "r": { "a": 0, "k": 0 }, "o": { "a": 0, "k": 100 }, "sk": { "a": 0, "k": 0 }, "sa": { "a": 0, "k": 0 }, "nm": "Transform" }
+                        ]
+                    }],
+                    "ip": 0, "op": 60, "st": 0, "bm": 0
+                }]
+            },
+            'loading-ring': {
+                "v": "5.5.2", "fr": 60, "ip": 0, "op": 90, "w": 500, "h": 500, "nm": "Loading", "ddd": 0, "assets": [],
+                "layers": [{
+                    "ddd": 0, "ind": 1, "ty": 4, "nm": "Ring Layer", "sr": 1,
+                    "ks": {
+                        "o": { "a": 0, "k": 100 }, "p": { "a": 0, "k": [250, 250, 0] }, "a": { "a": 0, "k": [0, 0, 0] }, "s": { "a": 0, "k": [100, 100, 100] },
+                        "r": {
+                            "a": 1,
+                            "k": [
+                                { "i": { "x": [0.833], "y": [0.833] }, "o": { "x": [0.167], "y": [0.167] }, "t": 0, "s": [0] },
+                                { "t": 90, "s": [360] }
+                            ]
+                        }
+                    },
+                    "ao": 0,
+                    "shapes": [{
+                        "ty": "gr", "nm": "Group",
+                        "it": [
+                            { "ty": "el", "d": 1, "s": { "a": 0, "k": [140, 140] }, "p": { "a": 0, "k": [0, 0] }, "nm": "Ellipse" },
+                            /* Stroke instead of fill to make a ring */
+                            { "ty": "st", "c": { "a": 0, "k": [0.06, 0.72, 0.5, 1] }, "o": { "a": 0, "k": 100 }, "w": { "a": 0, "k": 12 }, "lc": 2, "lj": 2, "ml": 4, "nm": "Stroke" },
+                            { "ty": "tr", "p": { "a": 0, "k": [0, 0] }, "a": { "a": 0, "k": [0, 0] }, "s": { "a": 0, "k": [100, 100] }, "r": { "a": 0, "k": 0 }, "o": { "a": 0, "k": 100 }, "sk": { "a": 0, "k": 0 }, "sa": { "a": 0, "k": 0 }, "nm": "Transform" }
+                        ]
+                    }],
+                    "ip": 0, "op": 90, "st": 0, "bm": 0
+                }]
+            }
+        };
+    </script>
+
+    <!-- Application Script -->
+    <script>
+        let currentLottie = null;
+        let isPlaying = true;
+        let isLoop = true;
+        let activeBgIsDark = true;
+
+        // UI Selectors
+        const aiModeToggle = document.getElementById('ai-mode-toggle');
+        const aiConfigPanel = document.getElementById('ai-config-panel');
+        const apiKeyInput = document.getElementById('api-key');
+        const aiModelSelect = document.getElementById('ai-model');
+
+        const promptInput = document.getElementById('prompt-input');
+        const generateBtn = document.getElementById('btn-generate');
+        const renderStatus = document.getElementById('render-status');
+        const codeArea = document.getElementById('code-area');
+
+        const playPauseBtn = document.getElementById('btn-play-pause');
+        const loopBtn = document.getElementById('btn-loop');
+        const canvasWrapper = document.getElementById('canvas-wrapper');
+        const lottieStage = document.getElementById('lottie-stage');
+
+        const copyBtn = document.getElementById('btn-copy');
+        const downloadBtn = document.getElementById('btn-download');
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+
+        // Restore saved settings
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedKey = localStorage.getItem('gemini_api_key');
+            if (savedKey) apiKeyInput.value = savedKey;
+
+            const savedAiMode = localStorage.getItem('gemini_ai_mode') === 'true';
+            aiModeToggle.checked = savedAiMode;
+            aiConfigPanel.style.display = savedAiMode ? 'block' : 'none';
+
+            // Auto-load first template
+            loadTemplate('circle-bounce');
+        });
+
+        // Toggle AI config panel
+        aiModeToggle.addEventListener('change', (e) => {
+            const checked = e.target.checked;
+            localStorage.setItem('gemini_ai_mode', checked);
+            aiConfigPanel.style.display = checked ? 'block' : 'none';
+        });
+
+        // Save key on change
+        apiKeyInput.addEventListener('input', (e) => {
+            localStorage.setItem('gemini_api_key', e.target.value.trim());
+        });
+
+        // Load Preset Template
+        function loadTemplate(key) {
+            const data = JSON.parse(JSON.stringify(templates[key])); // deep clone
+            renderLottie(data);
+        }
+
+        // Set Render status pill
+        function setStatus(text, type = 'normal') {
+            renderStatus.textContent = text;
+            renderStatus.className = 'status-pill';
+            if (type === 'error') renderStatus.classList.add('error');
+            if (type === 'generating') renderStatus.classList.add('generating');
+        }
+
+        // Play/Pause Rendered Animation
+        function renderLottie(jsonData) {
+            if (currentLottie) {
+                currentLottie.destroy();
+            }
+
+            try {
+                // Update Code Area
+                codeArea.value = JSON.stringify(jsonData, null, 2);
+
+                currentLottie = lottie.loadAnimation({
+                    container: lottieStage,
+                    renderer: 'svg',
+                    loop: isLoop,
+                    autoplay: isPlaying,
+                    animationData: jsonData
+                });
+
+                setStatus('Ativo');
+            } catch (err) {
+                console.error(err);
+                setStatus('Erro na renderização', 'error');
+            }
+        }
+
+        // Color mapper helper (offline generator)
+        function mapColorNameToRGB(name) {
+            const colors = {
+                'vermelho': [0.93, 0.27, 0.27, 1],
+                'azul': [0.23, 0.51, 0.96, 1],
+                'verde': [0.06, 0.72, 0.5, 1],
+                'amarelo': [0.96, 0.81, 0.08, 1],
+                'roxo': [0.55, 0.31, 0.95, 1],
+                'rosa': [0.95, 0.35, 0.65, 1],
+                'laranja': [0.95, 0.51, 0.15, 1],
+                'cinza': [0.5, 0.5, 0.5, 1],
+                'branco': [1, 1, 1, 1],
+                'preto': [0, 0, 0, 1]
+            };
+
+            for (const key in colors) {
+                if (name.toLowerCase().includes(key)) {
+                    return colors[key];
+                }
+            }
+            return null; // fallback
+        }
+
+        // Offline Heuristic Generator
+        function runOfflineGenerator(prompt) {
+            setStatus('Gerando Localmente...', 'generating');
+            
+            // Start from Bouncer or Rotator depending on keywords
+            let baseKey = 'circle-bounce';
+            if (prompt.includes('quadrado') || prompt.includes('retângulo') || prompt.includes('girar') || prompt.includes('rotacionar')) {
+                baseKey = 'rect-rotate';
+            }
+            if (prompt.includes('estrela') || prompt.includes('pulsar') || prompt.includes('coração') || prompt.includes('bater')) {
+                baseKey = 'star-pulsar';
+            }
+            if (prompt.includes('carregamento') || prompt.includes('loading') || prompt.includes('anel') || prompt.includes('ring')) {
+                baseKey = 'loading-ring';
+            }
+
+            const data = JSON.parse(JSON.stringify(templates[baseKey]));
+            const layer = data.layers[0];
+
+            // 1. Customize Colors
+            const rgb = mapColorNameToRGB(prompt);
+            if (rgb) {
+                // Find 'fl' (fill) or 'st' (stroke) shape in templates and replace color
+                const shapes = layer.shapes[0].it;
+                const fillShape = shapes.find(s => s.ty === 'fl');
+                if (fillShape) fillShape.c.k = rgb;
+                const strokeShape = shapes.find(s => s.ty === 'st');
+                if (strokeShape) strokeShape.c.k = rgb;
+            }
+
+            // 2. Customize Speed (Frame Rates)
+            if (prompt.includes('rápido') || prompt.includes('veloz')) {
+                data.fr = 90; // higher frame rate runs faster in standard speed
+            } else if (prompt.includes('lento') || prompt.includes('devagar')) {
+                data.fr = 30; // lower frame rate runs slower
+            }
+
+            // 3. Customize Size
+            let scaleMultiplier = 1.0;
+            if (prompt.includes('grande') || prompt.includes('gigante')) {
+                scaleMultiplier = 1.4;
+            } else if (prompt.includes('pequeno') || prompt.includes('mini')) {
+                scaleMultiplier = 0.6;
+            }
+
+            if (scaleMultiplier !== 1.0) {
+                const shapes = layer.shapes[0].it;
+                const pathShape = shapes.find(s => s.ty === 'el' || s.ty === 'rc' || s.ty === 'sr');
+                if (pathShape && pathShape.s) {
+                    pathShape.s.k = pathShape.s.k.map(v => v * scaleMultiplier);
+                }
+            }
+
+            // Name
+            data.nm = prompt.substring(0, 15) || "Custom Gen";
+
+            setTimeout(() => {
+                renderLottie(data);
+                showToast("Animação gerada localmente com base no prompt!");
+            }, 500);
+        }
+
+        // Gemini AI Prompt Call
+        async function runAIGenerator(prompt) {
+            const apiKey = apiKeyInput.value.trim();
+            if (!apiKey) {
+                alert("Por favor, insira sua chave API do Gemini nas Configurações do Motor.");
+                setStatus('Erro (Sem chave API)', 'error');
+                return;
+            }
+
+            setStatus('Chamando Gemini AI...', 'generating');
+            generateBtn.disabled = true;
+
+            const selectedModel = aiModelSelect.value;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`;
+
+            const systemInstruction = `
+You are a Lottie Animation Generator.
+Your job is to output ONLY a valid Lottie animation in raw JSON format matching the user prompt.
+DO NOT wrap the response in markdown blocks like \`\`\`json. Output ONLY the raw JSON string starting with { and ending with }.
+
+Lottie Format constraints:
+1. "w": 500, "h": 500.
+2. "fr": 60.
+3. "ip": 0, "op": 120.
+4. Keep the shapes and structure simple. Ensure all layers are type 4 (Shape Layer).
+5. Colors are arrays of [r,g,b,a] normalized between 0 and 1.
+6. The JSON must be perfectly formatted so that JSON.parse() works directly on your response.
+`;
+
+            const requestBody = {
+                contents: [{
+                    parts: [{
+                        text: `${systemInstruction}\n\nUser prompt: "${prompt}"`
+                    }]
+                }],
+                generationConfig: {
+                    temperature: 0.2,
+                    responseMimeType: "application/json"
+                }
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (!response.ok) {
+                    const errText = await response.text();
+                    throw new Error(`API Error: ${response.status} - ${errText}`);
+                }
+
+                const responseData = await response.json();
+                let outputText = responseData.candidates[0].content.parts[0].text.trim();
+
+                // Sanitize outputText in case markdown block is present
+                if (outputText.startsWith("```")) {
+                    outputText = outputText.replace(/^```json\s*/, "").replace(/^```\s*/, "").replace(/\s*```$/, "");
+                }
+
+                const parsedJson = JSON.parse(outputText);
+                renderLottie(parsedJson);
+                showToast("Animação Lottie gerada por Inteligência Artificial!");
+            } catch (err) {
+                console.error(err);
+                alert("Falha ao gerar animação com o modelo de IA. O erro foi:\n" + err.message);
+                setStatus('Erro no Modelo AI', 'error');
+            } finally {
+                generateBtn.disabled = false;
+            }
+        }
+
+        // Trigger Generator
+        generateBtn.addEventListener('click', () => {
+            const prompt = promptInput.value.trim();
+            if (!prompt) {
+                alert("Por favor, digite um prompt descrevendo a animação desejada.");
+                return;
+            }
+
+            const useAI = aiModeToggle.checked;
+            if (useAI) {
+                runAIGenerator(prompt);
+            } else {
+                runOfflineGenerator(prompt);
+            }
+        });
+
+        // Keyboard support (Enter key generates)
+        promptInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                generateBtn.click();
+            }
+        });
+
+        // Player Event Listeners
+        playPauseBtn.addEventListener('click', () => {
+            if (!currentLottie) return;
+            if (isPlaying) {
+                currentLottie.pause();
+                isPlaying = false;
+                playPauseBtn.innerHTML = `
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    Reproduzir
+                `;
+            } else {
+                currentLottie.play();
+                isPlaying = true;
+                playPauseBtn.innerHTML = `
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    Pausar
+                `;
+            }
+        });
+
+        loopBtn.addEventListener('click', () => {
+            if (!currentLottie) return;
+            isLoop = !isLoop;
+            currentLottie.loop = isLoop;
+            loopBtn.classList.toggle('active', isLoop);
+        });
+
+        // Canvas BG Toggler
+        function setCanvasBg(bgColor, isDark) {
+            canvasWrapper.style.backgroundColor = bgColor;
+            if (bgColor === 'transparent') {
+                canvasWrapper.style.backgroundImage = 'none';
+            } else {
+                canvasWrapper.style.backgroundImage = isDark 
+                    ? 'linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px)' 
+                    : 'linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px)';
+            }
+        }
+
+        // Copy Code to Clipboard
+        copyBtn.addEventListener('click', () => {
+            const code = codeArea.value;
+            if (!code) return;
+            navigator.clipboard.writeText(code).then(() => {
+                showToast("Código JSON copiado!");
+            });
+        });
+
+        // Download JSON file
+        downloadBtn.addEventListener('click', () => {
+            const code = codeArea.value;
+            if (!code) return;
+            const blob = new Blob([code], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'lottie-animation.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Download iniciado!");
+        });
+
+        // Toast Helper
+        function showToast(message) {
+            toastText.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
